@@ -41,3 +41,14 @@ This means that:
 - the `Client` who will make the GET requests will use a 10 second timeout.
 
 The `LinkScanner` class also owns the `$ResultScan` property, which at the end of the scan will be populated with the results.
+
+## Event list
+The `LinkScanner` can trigger a number of events:
+
+* `LinkScanner.afterScanUrl` will be triggered after a single url is scanned;
+* `LinkScanner.beforeScanUrl` will be triggered before a single url is scanned;
+* `LinkScanner.foundLinkToBeScanned` will be triggered if, after scanning a single url, an other link to be scanned are found;
+* `LinkScanner.foundRedirect` will be triggered if a redirect is found;
+* `LinkScanner.resultsImported` will be triggered when the results have been exported;
+* `LinkScanner.responseNotOk` will be triggered when a single url is scanned and the response is not ok;
+* `LinkScanner.resultsExported` will be triggered when the results have been exported.
