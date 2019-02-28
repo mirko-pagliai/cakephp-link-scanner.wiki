@@ -1,6 +1,7 @@
 - [How to use the `LinkScanner` utility](#how-to-use-the-linkscanner-utility)
 - [Export and import results](#export-and-import-results)
 - [Interact and manipulate results](#interact-and-manipulate-results)
+- [How to use the cache](#how-to-use-the-cache)
 - [Event list](#event-list)
 - [The scanning process chart](#the-scanning-process-chart)
 
@@ -100,9 +101,38 @@ Each `ScanEntity` instance has these properties:
 - `location`, string, the location header (for the url that are redirect);
 - `type`, string, the response type (eg `text/html; charset=UTF-8`);
 - `url`, string, the current url;
-- `referer`, string or `null`, the referer .
+- `referer`, string or `null`, the referer.
 
 On this wiki you can find some [examples for `ResultScan`](https://github.com/mirko-pagliai/cakephp-link-scanner/wiki/Examples-for-ResultScan).
+
+## How to use the cache
+The `LinkScanner` uses the [HTTP Client](https://book.cakephp.org/3.0/en/core-libraries/httpclient.html) to make requests and get responses, which are inspected and processed one by one.  
+This can take a lot of resources and generate a lot of network traffic. For this
+reason, you can cache responses (except for error responses).
+
+By default, the cache is active. You can enable or disable it using the `cache` option. Example:
+```php
+$LinkScanner = new LinkScanner('http://google.com');
+//Disables the cache
+$LinkScanner->setConfig('cache', false);
+//Re-enables the cache
+$LinkScanner->setConfig('cache', true);
+```
+
+`LinkScanner` will use the homonymous cache engine [defined in its bootstrap file](https://github.com/mirko-pagliai/cakephp-link-scanner/blob/master/config/bootstrap.php#L15).
+
+If you want to use your own cache engine or if you want to use a different configuration than the default one, then you have to configure the `LinkScanner` cache engine **before** loading the plugin. Example:
+```php
+Cache::setConfig('LinkScanner, [
+    'className' => 'File',
+    'duration' => '+1 day',
+    'path' => CACHE,
+    'prefix' => 'link_scanner_',
+]);
+```
+
+For more information on how to configure a cache engine, please refer to the 
+[Cookbook](https://book.cakephp.org/3.0/en/core-libraries/caching.html#configuring-cache-engines).
 
 ## Event list
 The `LinkScanner` can trigger some events:
