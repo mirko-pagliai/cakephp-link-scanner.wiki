@@ -1,3 +1,4 @@
+
 - [How to use the `LinkScanner` utility](#how-to-use-the-linkscanner-utility)
 - [Export and import results](#export-and-import-results)
 - [Interact and manipulate results](#interact-and-manipulate-results)
@@ -102,6 +103,8 @@ Each `ScanEntity` instance has these properties:
 - `type`, string, the response type (eg `text/html; charset=UTF-8`);
 - `url`, string, the current url;
 - `referer`, string or `null`, the referer.
+
+Moreover, a `ScanEntity` instance can call all the methods of the [`Cake\Http\Client\Response`](https://api.cakephp.org/3.7/class-Cake.Http.Client.Response.html) class, thanks to the `__call()` method. 
 
 On this wiki you can find some [examples for `ResultScan`](https://github.com/mirko-pagliai/cakephp-link-scanner/wiki/Examples-for-ResultScan).
 
