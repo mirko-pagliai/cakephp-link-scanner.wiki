@@ -1,3 +1,4 @@
+
 We assume that we have finished a scan:
 ```php
 $LinkScanner = new LinkScanner('http://google.com');
@@ -46,11 +47,11 @@ Output:
 ]  
 ###########################
 ```
-
-Now, I want to filter all results that are neither "ok" nor a redirect, so those that are errors:
+[As already explained](https://github.com/mirko-pagliai/cakephp-link-scanner/wiki/How-to-use-the-LinkScanner-utility#interact-and-manipulate-results), a `ScanEntity` instance can call all the methods of the [`Cake\Http\Client\Response`](https://api.cakephp.org/3.7/class-Cake.Http.Client.Response.html)class.  
+So, now I want to filter all results that are neither "ok" nor a redirect, so those that are errors:
 ```php
-$errorResults = $LinkScanner->ResultScan->filter(function($result) {
-    return !$result->isOk() && !$result->isRedirect();
+$errorResults = $LinkScanner->ResultScan->filter(function($scanEntity) {
+    return !$scanEntity->isOk() && !$scanEntity->isRedirect();
 });
 
 print PHP_EOL;
@@ -91,8 +92,8 @@ print 'There are ' . $externalUrls->count() . ' external urls.' . PHP_EOL;
 
 //Filters all results that are neither "ok" nor a redirect,
 //so those that are errors
-$errorResults = $LinkScanner->ResultScan->filter(function($result) {
-    return !$result->isOk() && !$result->isRedirect();
+$errorResults = $LinkScanner->ResultScan->filter(function($scanEntity) {
+    return !$scanEntity->isOk() && !$scanEntity->isRedirect();
 });
 print 'There are ' . $errorResults->count() . ' results that are error:' . PHP_EOL;
 foreach ($errorResults->toList() as $result) {
