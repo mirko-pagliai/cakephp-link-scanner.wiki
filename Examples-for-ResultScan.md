@@ -1,8 +1,13 @@
 
+
 We assume that we have finished a scan:
 ```php
-$LinkScanner = new LinkScanner('http://google.com');
-$LinkScanner->setConfig(['externalLinks' => true, 'maxDepth' => 2]);
+$LinkScanner = new LinkScanner();
+$LinkScanner->setConfig([
+	'externalLinks' => true,
+	'fullBaseUrl' => 'http://google.com',
+	'maxDepth' => 2,
+]);
 $LinkScanner->scan();
 ```
 
@@ -18,7 +23,7 @@ object(LinkScanner\ScanEntity) {
     'external' => false,
     'location' => '',
     'type' => 'text/html; charset=UTF-8',
-    'url' => 'http://localhost/mirkopagliai',
+    'url' => 'http://google.com',
     'referer' => null
 }
 ###########################
@@ -71,13 +76,17 @@ http://google.it/images/branding/googlelogo/1x/googlelogo_white_background_color
 
 Finally, a complete example:
 ```php
-$LinkScanner = new LinkScanner('http://google.it');
-$LinkScanner->setConfig(['externalLinks' => true, 'maxDepth' => 2]);
+$LinkScanner = new LinkScanner();
+$LinkScanner->setConfig([
+	'externalLinks' => true,
+	'fullBaseUrl' => 'http://google.it',
+	'maxDepth' => 2,
+]);
 $LinkScanner->Client->setConfig('timeout', 3);
 $LinkScanner->scan();
 
 print PHP_EOL;
-print 'Fullbase: ' . $LinkScanner->fullBaseUrl . PHP_EOL;
+print 'Fullbase: ' . $LinkScanner->getConfig('fullBaseUrl') . PHP_EOL;
 print 'Hostname: ' . $LinkScanner->hostname . PHP_EOL;
 print 'Startime: ' . (new Time($LinkScanner->startTime))->nice() . PHP_EOL;
 print 'Endtime: ' . (new Time($LinkScanner->endTime))->nice() . PHP_EOL;
