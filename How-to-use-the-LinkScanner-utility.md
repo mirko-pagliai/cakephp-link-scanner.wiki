@@ -1,4 +1,5 @@
 
+
 - [How to use the `LinkScanner` utility](#how-to-use-the-linkscanner-utility)
 - [Export and import results](#export-and-import-results)
 - [Interact and manipulate results](#interact-and-manipulate-results)
@@ -7,61 +8,70 @@
 - [The scanning process chart](#the-scanning-process-chart)
 
 ## How to use the `LinkScanner` utility
-First of all, you have to instantiate the `LinkScanner` class, passing the full base url (from which the scan will start) as argument:
-```php
-$LinkScanner = new LinkScanner('http://google.com');
-```
-
-If the argument is not passed or if it's `null`, the [`App.fullBaseUrl`](https://book.cakephp.org/3.0/en/development/configuration.html#general-configuration) value will be used.
-
-Alternatively, you can also use the `setFullBaseUrl()` method later:
+First of all, you have to instantiate the `LinkScanner` class:
 ```php
 $LinkScanner = new LinkScanner();
-$LinkScanner = $LinkScanner->setFullBaseUrl('http://google.com');
 ```
 
-The `LinkScanner` class uses the [`InstanceConfigTrait`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html) and then you can set up the configuration using the [`setConfig()`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html#_setConfig) method.  You can check the [default configuration](https://mirko-pagliai.github.io/cakephp-link-scanner/class-LinkScanner.Utility.LinkScanner.html#$_defaultConfig) in our API. Example:
+The `LinkScanner` class uses the [`InstanceConfigTrait`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html) and then you can set up the configuration using the [`setConfig()`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html#_setConfig) method.  You can check the [default configuration](https://mirko-pagliai.github.io/cakephp-link-scanner/class-LinkScanner.Utility.LinkScanner.html#$_defaultConfig) in our API.
+
+Among the possible configuration values, you pay particular attention to `fullBaseUrl`, because this is the url from which the scan will start.
+If its value is `null` (as default), then the [`App.fullBaseUrl`](https://book.cakephp.org/3.0/en/development/configuration.html#general-configuration) value will be used.
+
+Example:
 ```php
-$LinkScanner = new LinkScanner('http://google.com');
-$LinkScanner->setConfig('maxDepth', 2);
+$LinkScanner = new LinkScanner();
+$LinkScanner->setConfig('fullBaseUrl', 'http://google.com',)
+	->setConfig('maxDepth', 2);
 ```
 
 The `setConfig()` method can also accept an array, so for example:
 ```php
-$LinkScanner = new LinkScanner('http://google.com');
-$LinkScanner->setConfig(['externalLinks' => true, 'maxDepth' => 2]);
+$LinkScanner = new LinkScanner();
+$LinkScanner->setConfig([
+	'fullBaseUrl' => 'http://google.com',
+	'maxDepth' => 2,
+]);
 ```
 
 The `LinkScanner` class owns the `$Client` property, which is an instance of the `\Cake\Http\Client` and will be used to make each GET request.  
 Also in this case it is possible to use the `setConfig()` method ([default configuration for the `Client` class](https://api.cakephp.org/3.7/class-Cake.Http.Client.html#$_defaultConfig)). Example:
 ```php
-$LinkScanner = new LinkScanner('http://google.com');
+$LinkScanner = new LinkScanner();
 $LinkScanner->Client->setConfig('timeout', 3);
 ```
 
 Now you can start scanning, using the `scan()` method.  A complete example:
 ```php
-$LinkScanner = new LinkScanner('http://google.com');
-$LinkScanner->setConfig(['externalLinks' => true, 'maxDepth' => 2]);
+$LinkScanner = new LinkScanner();
+$LinkScanner->setConfig([
+	'externalLinks' => true,
+	'fullBaseUrl' => 'http://google.com',
+	'maxDepth' => 2,
+]);
 $LinkScanner->Client->setConfig('timeout', 3);
 $LinkScanner->scan();
 ```
 
 This means that:
-- the scan will take place starting from `http://google.com`;
 - the scan will have a maximum depth of 2 levels;
+- the scan will take place starting from `http://google.com`;
 - external links will not be followed (against the initial URL);
 - the `Client` who will make the GET requests will use a 3 second timeout.
 
 After the scan, you can get some `LinkScanner` properties. A full example:
 ```php
-$LinkScanner = new LinkScanner('http://google.com');
-$LinkScanner->setConfig(['externalLinks' => true, 'maxDepth' => 2]);
+$LinkScanner = new LinkScanner();
+$LinkScanner->setConfig([
+	'externalLinks' => true,
+	'fullBaseUrl' => 'http://google.com',
+	'maxDepth' => 2,
+]);
 $LinkScanner->Client->setConfig('timeout', 3);
 $LinkScanner->scan();
 
+print 'Scanning started from the url: ' . $LinkScanner->getConfig('fullBaseUrl');
 print PHP_EOL;
-print 'Fullbase: ' . $LinkScanner->fullBaseUrl . PHP_EOL;
 print 'Hostname: ' . $LinkScanner->hostname . PHP_EOL;
 print 'Startime: ' . (new Time($LinkScanner->startTime))->nice() . PHP_EOL;
 print 'Endtime: ' . (new Time($LinkScanner->endTime))->nice();
@@ -69,7 +79,7 @@ print 'Endtime: ' . (new Time($LinkScanner->endTime))->nice();
 
 Output:
 ```
-Fullbase: http://google.com
+Scanning started from the url: http://google.com
 Hostname: google.com
 Startime: Feb 22, 2019, 1:16 PM
 Endtime: Feb 22, 2019, 1:16 PM
@@ -115,7 +125,7 @@ reason, you can cache responses (except for error responses).
 
 By default, the cache is active. You can enable or disable it using the `cache` option. Example:
 ```php
-$LinkScanner = new LinkScanner('http://google.com');
+$LinkScanner = new LinkScanner();
 //Disables the cache
 $LinkScanner->setConfig('cache', false);
 //Re-enables the cache
