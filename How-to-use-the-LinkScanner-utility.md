@@ -1,22 +1,36 @@
-
-
-- [How to use the `LinkScanner` utility](#how-to-use-the-linkscanner-utility)
+- [How to configure the `LinkScanner`](#how-to-configure-the--linkscanner-)
+  * [How to configure the cache](#how-to-configure-the-cache)
+  * [Use a configuration file](#use-a-configuration-file)
+- [How to use the `LinkScanner`](#how-to-use-the--linkscanner-)
 - [Export and import results](#export-and-import-results)
 - [Interact and manipulate results](#interact-and-manipulate-results)
-- [How to use the cache](#how-to-use-the-cache)
 - [Event list](#event-list)
 - [The scanning process chart](#the-scanning-process-chart)
 
-## How to use the `LinkScanner` utility
-First of all, you have to instantiate the `LinkScanner` class:
+## How to configure the `LinkScanner`
+The `LinkScanner` class uses the [`InstanceConfigTrait`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html) and then you can set up the configuration using the [`setConfig()`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html#_setConfig) method.
+
+The default configuration:
 ```php
-$LinkScanner = new LinkScanner();
+'cache' => true,
+'excludeLinks' => '/[\{\}+]/',
+'externalLinks' => true,
+'followRedirects' => false,
+'fullBaseUrl' => null,
+'maxDepth' => 0,
+'lockFile' => true,
+'target' => TMP . 'cakephp-link-scanner',
 ```
+Explanation of configuration values:
 
-The `LinkScanner` class uses the [`InstanceConfigTrait`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html) and then you can set up the configuration using the [`setConfig()`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html#_setConfig) method.  You can check the [default configuration](https://mirko-pagliai.github.io/cakephp-link-scanner/class-LinkScanner.Utility.LinkScanner.html#$_defaultConfig) in our API.
-
-Among the possible configuration values, you pay particular attention to `fullBaseUrl`, because this is the url from which the scan will start.
-If its value is `null` (as default), then the [`App.fullBaseUrl`](https://book.cakephp.org/3.0/en/development/configuration.html#general-configuration) value will be used.
+ - `cache`, *boolean*, if `true` the cache will be used for GET responses (except for error responses). See also [How to configure the cache](#how-to-configure-the-cache);
+ - `excludeLinks`: *string or array*. Patterns of links to be excluded from the scan. By default, links that contain invalid characters will be excluded;
+ - `externalLinks`: *boolean*, if `true` external links will be scanned (without recursion);
+ - `followRedirects`: *boolean*, if `true` redirects will be followed;
+ - `fullBaseUrl`: *string or `null`*. This is the url from which the scan will start. If `null` the [`App.fullBaseUrl`](https://book.cakephp.org/3.0/en/development/configuration.html#general-configuration) value will be used;
+ - `maxDepth`: *integer*, maximum scanning depth. If `0` the depth will have no limits;
+ - `lockFile`: *boolean*, if `true` a lock file will be created at the beginning of the scan, which will then be deleted at the end. This prevents you from running multiple scans simultaneously;
+ - `target`: *string*, path where the scan results will be exported if no path is specified.
 
 Example:
 ```php
@@ -41,7 +55,60 @@ $LinkScanner = new LinkScanner();
 $LinkScanner->Client->setConfig('timeout', 3);
 ```
 
-Now you can start scanning, using the `scan()` method.  A complete example:
+### How to configure the cache
+The `LinkScanner` uses the [HTTP Client](https://book.cakephp.org/3.0/en/core-libraries/httpclient.html) to make requests and get responses, which are inspected and processed one by one.  
+This can take a lot of resources and generate a lot of network traffic. For this
+reason, you can cache responses (except for error responses).
+
+By default, the cache is active. You can enable or disable it using the `cache` option. Example:
+```php
+$LinkScanner = new LinkScanner();
+//Disables the cache
+$LinkScanner->setConfig('cache', false);
+//Re-enables the cache
+$LinkScanner->setConfig('cache', true);
+```
+
+`LinkScanner` will use the homonymous cache engine [defined in its bootstrap file](https://github.com/mirko-pagliai/cakephp-link-scanner/blob/master/config/bootstrap.php#L15).
+
+If you want to use your own cache engine or if you want to use a different configuration than the default one, then you have to configure the `LinkScanner` cache engine **before** loading the plugin. Example:
+```php
+Cache::setConfig('LinkScanner, [
+    'className' => 'File',
+    'duration' => '+1 day',
+    'path' => CACHE,
+    'prefix' => 'link_scanner_',
+]);
+```
+
+For more information on how to configure a cache engine, please refer to the 
+[Cookbook](https://book.cakephp.org/3.0/en/core-libraries/caching.html#configuring-cache-engines).
+
+### Use a configuration file
+A convenient alternative to configure `LinkScanner` is to use a configuration file.
+
+Create the `APP/config/link_scanner.php` file. The file must return an array with the `LinkScanner` key and as value a sub-array containing the configuration:
+```php
+<?php
+return [
+    'LinkScanner' => [
+        'cache' => true,
+        'excludeLinks' => [
+	        '/^https?:\/\/[^\/]+\/a-directory-to-be-excluded/',
+	        '/[\{\}+]/',
+	    ],
+        'externalLinks' => false,
+        'followRedirects' => true,
+        'fullBaseUrl' => 'http://mysite.com',
+    ],
+];
+```
+These values will override the default ones when the class is instantiated.
+
+## How to use the `LinkScanner`
+After instantiating the class and eventually changed the configuration, you can run the scanning with the `scan()` method. 
+
+A complete example:
 ```php
 $LinkScanner = new LinkScanner();
 $LinkScanner->setConfig([
@@ -117,35 +184,6 @@ Each `ScanEntity` instance has these properties:
 Moreover, a `ScanEntity` instance can call all the methods of the [`Cake\Http\Client\Response`](https://api.cakephp.org/3.7/class-Cake.Http.Client.Response.html) class, thanks to the `__call()` method. 
 
 On this wiki you can find some [examples for `ResultScan`](https://github.com/mirko-pagliai/cakephp-link-scanner/wiki/Examples-for-ResultScan).
-
-## How to use the cache
-The `LinkScanner` uses the [HTTP Client](https://book.cakephp.org/3.0/en/core-libraries/httpclient.html) to make requests and get responses, which are inspected and processed one by one.  
-This can take a lot of resources and generate a lot of network traffic. For this
-reason, you can cache responses (except for error responses).
-
-By default, the cache is active. You can enable or disable it using the `cache` option. Example:
-```php
-$LinkScanner = new LinkScanner();
-//Disables the cache
-$LinkScanner->setConfig('cache', false);
-//Re-enables the cache
-$LinkScanner->setConfig('cache', true);
-```
-
-`LinkScanner` will use the homonymous cache engine [defined in its bootstrap file](https://github.com/mirko-pagliai/cakephp-link-scanner/blob/master/config/bootstrap.php#L15).
-
-If you want to use your own cache engine or if you want to use a different configuration than the default one, then you have to configure the `LinkScanner` cache engine **before** loading the plugin. Example:
-```php
-Cache::setConfig('LinkScanner, [
-    'className' => 'File',
-    'duration' => '+1 day',
-    'path' => CACHE,
-    'prefix' => 'link_scanner_',
-]);
-```
-
-For more information on how to configure a cache engine, please refer to the 
-[Cookbook](https://book.cakephp.org/3.0/en/core-libraries/caching.html#configuring-cache-engines).
 
 ## Event list
 The `LinkScanner` can trigger some events:
