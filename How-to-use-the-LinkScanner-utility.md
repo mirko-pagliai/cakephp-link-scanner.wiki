@@ -56,9 +56,9 @@ $LinkScanner->Client->setConfig('timeout', 3);
 ```
 
 ### How to configure the cache
-The `LinkScanner` uses the [HTTP Client](https://book.cakephp.org/3.0/en/core-libraries/httpclient.html) to make requests and get responses, which are inspected and processed one by one.  
+This plugin uses the [HTTP Client](https://book.cakephp.org/3.0/en/core-libraries/httpclient.html) to make requests and get responses, which are inspected and processed one by one.  
 This can take a lot of resources and generate a lot of network traffic. For this
-reason, you can cache responses (except for error responses).
+reason, the plugin uses the cache (except for error responses).
 
 By default, the cache is active. You can enable or disable it using the `cache` option. Example:
 ```php
