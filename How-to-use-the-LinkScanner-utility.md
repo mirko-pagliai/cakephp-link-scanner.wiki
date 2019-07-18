@@ -1,3 +1,4 @@
+
 - [How to configure the `LinkScanner`](#how-to-configure-the--linkscanner-)
   * [How to configure the cache](#how-to-configure-the-cache)
   * [Use a configuration file](#use-a-configuration-file)
@@ -161,10 +162,10 @@ $exported = $LinkScanner->export(TMP . ' my_results');
 
 It is right to point out that not only the raw results are exported, but the whole `LinkScanner` instance, with its properties and with the scan results.
 
-Instead, you can import the results using the `import()` method, which takes a path as the only argument.  
-This method can be called statically and returns a `LinkScanner` instance:
+Instead, you can import the results using the `import()` method, which takes a path as the only argument and returns a `LinkScanner` instance:
 ```php
-$LinkScanner = LinkScanner::import(TMP . ' my_results');
+$LinkScanner = new LinkScanner();
+$LinkScanner->import(TMP . ' my_results');
 ```
 
 ## Interact and manipulate results
@@ -200,4 +201,4 @@ The `LinkScanner` can trigger some events:
 ## The scanning process chart
 This chart illustrates the entire scanning process.
 
-![Scanning process char](https://raw.githubusercontent.com/mirko-pagliai/cakephp-link-scanner/master/char.gif)
+![Scanning process char](https://raw.githubusercontent.com/mirko-pagliai/cakephp-link-scanner/master/docs/char.gif)
