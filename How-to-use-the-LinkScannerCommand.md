@@ -1,4 +1,5 @@
 `LinkScannerCommand` is a command to to scan links.
+
 For help on the command, run it with the option `--help`:
 
 ```
