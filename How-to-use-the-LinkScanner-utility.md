@@ -1,4 +1,3 @@
-
 - [How to configure the `LinkScanner`](#how-to-configure-the--linkscanner-)
   * [How to configure the cache](#how-to-configure-the-cache)
   * [Use a configuration file](#use-a-configuration-file)
@@ -9,12 +8,13 @@
 - [The scanning process chart](#the-scanning-process-chart)
 
 ## How to configure the `LinkScanner`
-The `LinkScanner` class uses the [`InstanceConfigTrait`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html) and then you can set up the configuration using the [`setConfig()`](https://api.cakephp.org/3.7/class-Cake.Core.InstanceConfigTrait.html#_setConfig) method.
+The `LinkScanner` class uses the [`InstanceConfigTrait`](https://api.cakephp.org/3.8/class-Cake.Core.InstanceConfigTrait.html) and then you can set up the configuration using the [`setConfig()`](https://api.cakephp.org/3.8/class-Cake.Core.InstanceConfigTrait.html#_setConfig) method.
 
 The default configuration:
 ```php
 'cache' => true,
 'excludeLinks' => '/[\{\}+]/',
+'exportOnlyBadResults' => false,
 'externalLinks' => true,
 'followRedirects' => false,
 'fullBaseUrl' => null,
@@ -26,9 +26,10 @@ Explanation of configuration values:
 
  - `cache`, *boolean*, if `true` the cache will be used for GET responses (except for error responses). See also [How to configure the cache](#how-to-configure-the-cache);
  - `excludeLinks`: *string or array*. Patterns of links to be excluded from the scan. By default, links that contain invalid characters will be excluded;
+ - `exportOnlyBadResults`: *boolean*, if `true`only negative results will be considered when exporting. This allows you to save space for exported files;
  - `externalLinks`: *boolean*, if `true` external links will be scanned (without recursion);
  - `followRedirects`: *boolean*, if `true` redirects will be followed;
- - `fullBaseUrl`: *string or `null`*. This is the url from which the scan will start. If `null` the [`App.fullBaseUrl`](https://book.cakephp.org/3.0/en/development/configuration.html#general-configuration) value will be used;
+ - `fullBaseUrl`: *string or `null`*. This is the url from which the scan will start. If `null` the [`App.fullBaseUrl`](https://book.cakephp.org/4/en/development/configuration.html#general-configuration) value will be used;
  - `maxDepth`: *integer*, maximum scanning depth. If `0` the depth will have no limits;
  - `lockFile`: *boolean*, if `true` a lock file will be created at the beginning of the scan, which will then be deleted at the end. This prevents you from running multiple scans simultaneously;
  - `target`: *string*, path where the scan results will be exported if no path is specified.
@@ -50,14 +51,14 @@ $LinkScanner->setConfig([
 ```
 
 The `LinkScanner` class owns the `$Client` property, which is an instance of the `\Cake\Http\Client` and will be used to make each GET request.  
-Also in this case it is possible to use the `setConfig()` method ([default configuration for the `Client` class](https://api.cakephp.org/3.7/class-Cake.Http.Client.html#$_defaultConfig)). Example:
+Also in this case it is possible to use the `setConfig()` method ([default configuration for the `Client` class](https://api.cakephp.org/3.8/class-Cake.Http.Client.html#$_defaultConfig)). Example:
 ```php
 $LinkScanner = new LinkScanner();
 $LinkScanner->Client->setConfig('timeout', 3);
 ```
 
 ### How to configure the cache
-This plugin uses the [HTTP Client](https://book.cakephp.org/3.0/en/core-libraries/httpclient.html) to make requests and get responses, which are inspected and processed one by one.  
+This plugin uses the [HTTP Client](https://book.cakephp.org/4/en/core-libraries/httpclient.html) to make requests and get responses, which are inspected and processed one by one.  
 This can take a lot of resources and generate a lot of network traffic. For this
 reason, the plugin uses the cache (except for error responses).
 
@@ -70,7 +71,7 @@ $LinkScanner->setConfig('cache', false);
 $LinkScanner->setConfig('cache', true);
 ```
 
-`LinkScanner` will use the homonymous cache engine [defined in its bootstrap file](https://github.com/mirko-pagliai/cakephp-link-scanner/blob/master/config/bootstrap.php#L15).
+`LinkScanner` will use the homonymous cache engine [defined in its bootstrap file](https://github.com/mirko-pagliai/cakephp-link-scanner/blob/master/config/bootstrap.php#L18).
 
 If you want to use your own cache engine or if you want to use a different configuration than the default one, then you have to configure the `LinkScanner` cache engine **before** loading the plugin. Example:
 ```php
@@ -83,7 +84,7 @@ Cache::setConfig('LinkScanner, [
 ```
 
 For more information on how to configure a cache engine, please refer to the 
-[Cookbook](https://book.cakephp.org/3.0/en/core-libraries/caching.html#configuring-cache-engines).
+[Cookbook](https://book.cakephp.org/4/en/core-libraries/caching.html#configuring-cache-engines).
 
 ### Use a configuration file
 A convenient alternative to configure `LinkScanner` is to use a configuration file.
@@ -98,6 +99,7 @@ return [
 	        '/^https?:\/\/[^\/]+\/a-directory-to-be-excluded/',
 	        '/[\{\}+]/',
 	    ],
+        'exportOnlyBadResults' => true,
         'externalLinks' => false,
         'followRedirects' => true,
         'fullBaseUrl' => 'http://mysite.com',
@@ -170,7 +172,7 @@ $LinkScanner->import(TMP . ' my_results');
 
 ## Interact and manipulate results
 The `LinkScanner` instance owns the `$ResultScan` property (a `ResultScan` instance), which at the end of the scan will be populated with results. 
-`ResultScan` extends `Cake\Collection\Collection` and so you can use [all the `Collection` methods described in the CookBook](https://book.cakephp.org/3.0/en/core-libraries/collections.html).
+`ResultScan` extends `Cake\Collection\Collection` and so you can use [all the `Collection` methods described in the CookBook](https://book.cakephp.org/4/en/core-libraries/collections.html).
 
 In fact, each scanned url becomes a `ScanEntity` instance and will be added to the `ResultScan` instance.  In other words, the `$ResultScan`  property contains a collection of results, where each result is a `ScanEntity` instance.
 
@@ -182,7 +184,7 @@ Each `ScanEntity` instance has these properties:
 - `url`, string, the current url;
 - `referer`, string or `null`, the referer.
 
-Moreover, a `ScanEntity` instance can call all the methods of the [`Cake\Http\Client\Response`](https://api.cakephp.org/3.7/class-Cake.Http.Client.Response.html) class, thanks to the `__call()` method. 
+Moreover, a `ScanEntity` instance can call all the methods of the [`Cake\Http\Client\Response`](https://api.cakephp.org/3.8/class-Cake.Http.Client.Response.html) class, thanks to the `__call()` method. 
 
 On this wiki you can find some [examples for `ResultScan`](https://github.com/mirko-pagliai/cakephp-link-scanner/wiki/Examples-for-ResultScan).
 
