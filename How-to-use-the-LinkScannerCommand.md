@@ -10,23 +10,26 @@ cake link_scanner [options]
 
 Options:
 
---export, -e                Export results. The filename will be
-                            generated automatically
---export-with-filename      Export results. You must pass a relative or
-                            absolute path
---follow-redirects          Follows redirect
---force, -f                 Force mode: removes the lock file and does
-                            not ask questions
---full-base-url             Full base url. By default, the
-                            `App.fullBaseUrl` value will be used
---help, -h                  Display this help.
---max-depth, -d             Maximum depth of the scan. Default: 0
---no-cache                  Disables the cache
---no-external-links         Disable the scanning of external links
---quiet, -q                 Enable quiet output.
---timeout, -t               Timeout in seconds for GET requests.
-                            Default: 30
---verbose, -v               Enable verbose output.
+--export, -e                   Export results. The filename will be
+                               generated automatically
+--export-only-bad-results      Only negative results will be exported
+                               (status code 400 or 500). This allows you
+                               to save space for exported files
+--export-with-filename         Export results. You must pass a relative
+                               or absolute path
+--follow-redirects             Follows redirect
+--force, -f                    Force mode: removes the lock file and
+                               does not ask questions
+--full-base-url                Full base url. By default, the
+                               `App.fullBaseUrl` value will be used
+--help, -h                     Display this help.
+--max-depth, -d                Maximum depth of the scan. Default: 0
+--no-cache                     Disables the cache
+--no-external-links            Disable the scanning of external links
+--quiet, -q                    Enable quiet output.
+--timeout, -t                  Timeout in seconds for GET requests.
+                               Default: 30
+--verbose, -v                  Enable verbose output
 ```
 
 Now an example of a scan:
