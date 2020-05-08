@@ -1,6 +1,5 @@
-
-
 We assume that we have finished a scan:
+
 ```php
 $LinkScanner = new LinkScanner();
 $LinkScanner->setConfig([
@@ -15,6 +14,7 @@ I want to get the first result of the scan:
 ```php
 debug($LinkScanner->ResultScan->first())
 ```
+
 Output:
 ```php
 ########## DEBUG ##########
@@ -37,6 +37,7 @@ $externalUrls = $LinkScanner->ResultScan
     ->toList();
 debug($externalUrls);
 ```
+
 Output:
 ```php
 ########## DEBUG ##########  
@@ -52,7 +53,8 @@ Output:
 ]  
 ###########################
 ```
-[As already explained](https://github.com/mirko-pagliai/cakephp-link-scanner/wiki/How-to-use-the-LinkScanner-utility#interact-and-manipulate-results), a `ScanEntity` instance can call all the methods of the [`Cake\Http\Client\Response`](https://api.cakephp.org/3.7/class-Cake.Http.Client.Response.html)class.  
+
+[As already explained](https://github.com/mirko-pagliai/cakephp-link-scanner/wiki/How-to-use-the-LinkScanner-utility#interact-and-manipulate-results), a `ScanEntity` instance can call all the methods of the [`Cake\Http\Client\Response`](https://api.cakephp.org/3.8/class-Cake.Http.Client.Response.html)class.  
 So, now I want to filter all results that are neither "ok" nor a redirect, so those that are errors:
 ```php
 $errorResults = $LinkScanner->ResultScan->filter(function($scanEntity) {
@@ -66,6 +68,7 @@ foreach ($errorResults->toList() as $result) {
     print $result->url . PHP_EOL;
 }
 ```
+
 Output:
 ```
 There are 3 results that are error:  
