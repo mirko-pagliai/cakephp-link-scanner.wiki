@@ -78,7 +78,7 @@ If you want to use your own cache engine or if you want to use a different confi
 Cache::setConfig('LinkScanner, [
     'className' => 'File',
     'duration' => '+1 day',
-    'path' => CACHE,
+    'path' => LINK_SCANNER_TMP . 'cache' . DS,
     'prefix' => 'link_scanner_',
 ]);
 ```
