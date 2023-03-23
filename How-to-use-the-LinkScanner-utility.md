@@ -20,7 +20,7 @@ The default configuration:
 'fullBaseUrl' => null,
 'maxDepth' => 0,
 'lockFile' => true,
-'target' => TMP . 'cakephp-link-scanner',
+'target' => LINK_SCANNER_TMP,
 ```
 Explanation of configuration values:
 
